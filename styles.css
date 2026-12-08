@@ -1,4 +1,4 @@
-/* ITEC 3020 Assignment 2 — Student Study Planner */
+/* ITEC 3020 Assignment 2 - Student Study Planner */
 
 * {
   box-sizing: border-box;
@@ -11,7 +11,7 @@ body {
   overflow-x: hidden;
   background-color: #fff8ee;
   color: #333333;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-family: Arial, sans-serif;
   line-height: 1.6;
 }
 
@@ -52,7 +52,7 @@ body {
   border-radius: 20px;
   padding: 6px 18px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: bold;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
@@ -97,7 +97,7 @@ body {
 
 .form-group label {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: bold;
   color: #444444;
   margin-bottom: 6px;
 }
@@ -123,9 +123,8 @@ body {
   border: none;
   border-radius: 6px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: bold;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
 .primary-btn {
@@ -165,19 +164,19 @@ body {
 
 /* Kanban Board */
 .board {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
   gap: 20px;
-  align-items: start;
+  align-items: flex-start;
 }
 
 .column {
+  flex: 1;
+  min-width: 0;
   background-color: #f5ebdd;
   border-radius: 10px;
   padding: 16px;
   min-height: 320px;
   border-top: 5px solid #7b2525;
-  transition: background-color 0.2s ease, outline 0.2s ease;
 }
 
 /* Distinct column top borders */
@@ -221,7 +220,7 @@ body {
   padding: 2px 9px;
   border-radius: 14px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: bold;
   color: #ffffff;
 }
 
@@ -273,7 +272,7 @@ body {
 .task-title {
   margin: 0 0 6px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: bold;
   color: #222222;
   word-wrap: break-word;
 }
@@ -357,18 +356,20 @@ body {
   margin: 0;
 }
 
-/* Responsive Media Queries */
-@media (max-width: 820px) {
+/* Tablet and narrow screens */
+@media (max-width: 768px) {
   .board {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
 
   .column {
+    width: 100%;
     min-height: 160px;
   }
 }
 
-@media (max-width: 560px) {
+/* Mobile screens */
+@media (max-width: 480px) {
   .app-header h1 {
     font-size: 30px;
   }
@@ -378,7 +379,7 @@ body {
     align-items: stretch;
   }
 
-  .primary-btn {
+  .task-form .primary-btn {
     width: 100%;
   }
 
