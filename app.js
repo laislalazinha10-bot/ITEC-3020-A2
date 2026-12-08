@@ -408,7 +408,7 @@ function App() {
       React.createElement(
         "p",
         null,
-        "ITEC 3020 - Student Study Planner | Tasks are saved in your browser."
+        "ITEC 3020 - Student Study Planner | Rights Reserved 2026"
       )
     )
   );
