@@ -1,7 +1,4 @@
-// ITEC 3020 Assignment 2 — Student Study Planner (React via CDN)
-
-const h = React.createElement;
-const { useState, useEffect } = React;
+// ITEC 3020 Assignment 2 - Student Study Planner
 
 const STORAGE_KEY = "study_planner_tasks_v1";
 
@@ -21,9 +18,10 @@ function loadTasks() {
         return parsed;
       }
     }
-  } catch (error) {
-    console.error("Could not load tasks from localStorage:", error);
+  } catch (err) {
+    console.log("Could not load tasks from localStorage:", err);
   }
+
   return [
     {
       id: 1,
@@ -48,121 +46,117 @@ function loadTasks() {
 
 // TaskCard Component
 function TaskCard(props) {
-  const {
-    task,
-    isDragging,
-    onEdit,
-    onMove,
-    onDelete,
-    onDragStart,
-    onDragEnd
-  } = props;
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [draftTitle, setDraftTitle] = useState(task.title);
+  const [isEditing, setIsEditing] = React.useState(false);
+  const [draftTitle, setDraftTitle] = React.useState(props.task.title);
 
   function handleSave(event) {
     event.preventDefault();
     const trimmed = draftTitle.trim();
     if (trimmed !== "") {
-      onEdit(task.id, trimmed);
+      props.onEdit(props.task.id, trimmed);
     }
     setIsEditing(false);
   }
 
   function handleCancel() {
-    setDraftTitle(task.title);
+    setDraftTitle(props.task.title);
     setIsEditing(false);
   }
 
   function handleStartEdit() {
-    setDraftTitle(task.title);
+    setDraftTitle(props.task.title);
     setIsEditing(true);
   }
 
-  const cardClass = isDragging ? "task-card dragging" : "task-card";
+  const cardClass = props.isDragging ? "task-card dragging" : "task-card";
 
   if (isEditing) {
-    return h(
+    return React.createElement(
       "div",
       { className: cardClass },
-      h(
+      React.createElement(
         "form",
         { className: "edit-form", onSubmit: handleSave },
-        h("input", {
+        React.createElement("input", {
           type: "text",
           className: "edit-input",
           value: draftTitle,
-          "aria-label": "Edit task title",
           onChange: function (e) {
             setDraftTitle(e.target.value);
           },
           autoFocus: true
         }),
-        h(
+        React.createElement(
           "div",
           { className: "edit-actions" },
-          h("button", { type: "submit", className: "btn primary-btn" }, "Save"),
-          h(
+          React.createElement(
+            "button",
+            { type: "submit", className: "btn primary-btn" },
+            "Save"
+          ),
+          React.createElement(
             "button",
             { type: "button", className: "btn secondary-btn", onClick: handleCancel },
             "Cancel"
           )
         )
       ),
-      task.description
-        ? h("p", { className: "task-description" }, task.description)
+      props.task.description
+        ? React.createElement("p", { className: "task-description" }, props.task.description)
         : null
     );
   }
 
-  return h(
+  return React.createElement(
     "div",
     {
       className: cardClass,
       draggable: true,
       onDragStart: function (e) {
-        e.dataTransfer.setData("text/plain", String(task.id));
-        onDragStart(task.id);
+        e.dataTransfer.setData("text/plain", String(props.task.id));
+        props.onDragStart(props.task.id);
       },
-      onDragEnd: onDragEnd
+      onDragEnd: props.onDragEnd
     },
-    h("h3", { className: "task-title" }, task.title),
-    task.description
-      ? h("p", { className: "task-description" }, task.description)
+    React.createElement("h3", { className: "task-title" }, props.task.title),
+    props.task.description
+      ? React.createElement("p", { className: "task-description" }, props.task.description)
       : null,
-    h(
+    React.createElement(
       "div",
       { className: "card-controls" },
-      h(
+      React.createElement(
         "select",
         {
           className: "move-select",
-          value: task.status,
-          "aria-label": "Move task to column",
+          value: props.task.status,
           onChange: function (e) {
-            onMove(task.id, e.target.value);
+            props.onMove(props.task.id, e.target.value);
           }
         },
         COLUMNS.map(function (col) {
-          return h("option", { key: col.id, value: col.id }, col.title);
+          return React.createElement(
+            "option",
+            { key: col.id, value: col.id },
+            col.title
+          );
         })
       ),
-      h(
+      React.createElement(
         "div",
         { className: "card-buttons" },
-        h(
+        React.createElement(
           "button",
           { type: "button", className: "btn secondary-btn", onClick: handleStartEdit },
           "Edit"
         ),
-        h(
+        React.createElement(
           "button",
           {
             type: "button",
             className: "btn delete-btn",
             onClick: function () {
-              onDelete(task.id);
+              props.onDelete(props.task.id);
             }
           },
           "Delete"
@@ -174,67 +168,55 @@ function TaskCard(props) {
 
 // TaskColumn Component
 function TaskColumn(props) {
-  const {
-    column,
-    tasks,
-    draggedId,
-    isDragOver,
-    onEdit,
-    onMove,
-    onDelete,
-    onDragStart,
-    onDragEnd,
-    onDragOverColumn,
-    onDragLeaveColumn,
-    onDropColumn
-  } = props;
-
   const columnClass =
-    "column " + column.className + (isDragOver ? " drag-over" : "");
+    "column " + props.column.className + (props.isDragOver ? " drag-over" : "");
 
-  return h(
+  return React.createElement(
     "section",
     {
       className: columnClass,
-      "aria-label": column.title,
       onDragOver: function (e) {
         e.preventDefault();
-        onDragOverColumn(column.id);
+        props.onDragOverColumn(props.column.id);
       },
       onDragLeave: function (e) {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          onDragLeaveColumn(column.id);
+        if (e.target === e.currentTarget) {
+          props.onDragLeaveColumn(props.column.id);
         }
       },
       onDrop: function (e) {
         e.preventDefault();
-        const droppedId = Number(e.dataTransfer.getData("text/plain")) || draggedId;
+        const droppedId = Number(e.dataTransfer.getData("text/plain")) || props.draggedId;
         if (droppedId) {
-          onDropColumn(droppedId, column.id);
+          props.onDropColumn(droppedId, props.column.id);
         }
       }
     },
-    h(
+    React.createElement(
       "div",
       { className: "column-header" },
-      h("h2", null, column.title),
-      h("span", { className: "column-count" }, tasks.length)
+      React.createElement("h2", null, props.column.title),
+      React.createElement("span", { className: "column-count" }, props.tasks.length)
     ),
-    h(
+    React.createElement(
       "div",
       { className: "column-list" },
-      tasks.length === 0
-        ? h("p", { className: "empty-message" }, "No tasks in " + column.title + " yet.")
-        : tasks.map(function (task) {
-            return h(TaskCard, {
+      props.tasks.length === 0
+        ? React.createElement(
+            "p",
+            { className: "empty-message" },
+            "No tasks in " + props.column.title + " yet."
+          )
+        : props.tasks.map(function (task) {
+            return React.createElement(TaskCard, {
               key: task.id,
               task: task,
-              isDragging: draggedId === task.id,
-              onEdit: onEdit,
-              onMove: onMove,
-              onDelete: onDelete,
-              onDragStart: onDragStart,
-              onDragEnd: onDragEnd
+              isDragging: props.draggedId === task.id,
+              onEdit: props.onEdit,
+              onMove: props.onMove,
+              onDelete: props.onDelete,
+              onDragStart: props.onDragStart,
+              onDragEnd: props.onDragEnd
             });
           })
     )
@@ -243,19 +225,19 @@ function TaskColumn(props) {
 
 // Main App Component
 function App() {
-  const [tasks, setTasks] = useState(loadTasks);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [draggedId, setDraggedId] = useState(null);
-  const [dragOverColumn, setDragOverColumn] = useState(null);
+  const [tasks, setTasks] = React.useState(loadTasks);
+  const [title, setTitle] = React.useState("");
+  const [description, setDescription] = React.useState("");
+  const [draggedId, setDraggedId] = React.useState(null);
+  const [dragOverColumn, setDragOverColumn] = React.useState(null);
 
   // Save tasks whenever the task list changes
-  useEffect(
+  React.useEffect(
     function () {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      } catch (error) {
-        console.error("Could not save tasks to localStorage:", error);
+      } catch (err) {
+        console.log("Could not save tasks to localStorage:", err);
       }
     },
     [tasks]
@@ -275,35 +257,46 @@ function App() {
       status: "todo"
     };
 
-    setTasks(function (prevTasks) {
-      return prevTasks.concat(newTask);
-    });
+    setTasks(tasks.concat(newTask));
     setTitle("");
     setDescription("");
   }
 
   function editTask(taskId, newTitle) {
-    setTasks(function (prevTasks) {
-      return prevTasks.map(function (task) {
-        return task.id === taskId ? Object.assign({}, task, { title: newTitle }) : task;
-      });
+    const updatedTasks = tasks.map(function (task) {
+      if (task.id === taskId) {
+        return {
+          id: task.id,
+          title: newTitle,
+          description: task.description,
+          status: task.status
+        };
+      }
+      return task;
     });
+    setTasks(updatedTasks);
   }
 
   function moveTask(taskId, newStatus) {
-    setTasks(function (prevTasks) {
-      return prevTasks.map(function (task) {
-        return task.id === taskId ? Object.assign({}, task, { status: newStatus }) : task;
-      });
+    const updatedTasks = tasks.map(function (task) {
+      if (task.id === taskId) {
+        return {
+          id: task.id,
+          title: task.title,
+          description: task.description,
+          status: newStatus
+        };
+      }
+      return task;
     });
+    setTasks(updatedTasks);
   }
 
   function deleteTask(taskId) {
-    setTasks(function (prevTasks) {
-      return prevTasks.filter(function (task) {
-        return task.id !== taskId;
-      });
+    const remainingTasks = tasks.filter(function (task) {
+      return task.id !== taskId;
     });
+    setTasks(remainingTasks);
   }
 
   function handleDropColumn(taskId, columnId) {
@@ -312,35 +305,35 @@ function App() {
     setDragOverColumn(null);
   }
 
-  return h(
+  return React.createElement(
     "div",
     { className: "app" },
-    h(
+    React.createElement(
       "header",
       { className: "app-header" },
-      h("h1", null, "Student Study Planner"),
-      h(
+      React.createElement("h1", null, "Student Study Planner"),
+      React.createElement(
         "p",
         { className: "app-subtitle" },
         "Keep track of your readings, labs, and assignments across three simple stages."
       ),
-      h("div", { className: "total-badge" }, "Total Tasks: " + tasks.length)
+      React.createElement("div", { className: "total-badge" }, "Total Tasks: " + tasks.length)
     ),
-    h(
+    React.createElement(
       "main",
       { className: "main-content" },
-      h(
+      React.createElement(
         "section",
         { className: "form-section" },
-        h("h2", null, "Add a New Study Task"),
-        h(
+        React.createElement("h2", null, "Add a New Study Task"),
+        React.createElement(
           "form",
           { className: "task-form", onSubmit: addTask },
-          h(
+          React.createElement(
             "div",
             { className: "form-group" },
-            h("label", { htmlFor: "task-title" }, "Task Title"),
-            h("input", {
+            React.createElement("label", { htmlFor: "task-title" }, "Task Title"),
+            React.createElement("input", {
               id: "task-title",
               type: "text",
               placeholder: "e.g., Read Chapter 5 notes",
@@ -351,11 +344,11 @@ function App() {
               required: true
             })
           ),
-          h(
+          React.createElement(
             "div",
             { className: "form-group" },
-            h("label", { htmlFor: "task-description" }, "Description (optional)"),
-            h("input", {
+            React.createElement("label", { htmlFor: "task-description" }, "Description (optional)"),
+            React.createElement("input", {
               id: "task-description",
               type: "text",
               placeholder: "Add due date or quick notes",
@@ -365,10 +358,14 @@ function App() {
               }
             })
           ),
-          h("button", { type: "submit", className: "btn primary-btn" }, "Add Task")
+          React.createElement(
+            "button",
+            { type: "submit", className: "btn primary-btn" },
+            "Add Task"
+          )
         )
       ),
-      h(
+      React.createElement(
         "div",
         { className: "board" },
         COLUMNS.map(function (col) {
@@ -376,7 +373,7 @@ function App() {
             return task.status === col.id;
           });
 
-          return h(TaskColumn, {
+          return React.createElement(TaskColumn, {
             key: col.id,
             column: col,
             tasks: columnTasks,
@@ -396,22 +393,26 @@ function App() {
               setDragOverColumn(colId);
             },
             onDragLeaveColumn: function (colId) {
-              setDragOverColumn(function (prev) {
-                return prev === colId ? null : prev;
-              });
+              if (dragOverColumn === colId) {
+                setDragOverColumn(null);
+              }
             },
             onDropColumn: handleDropColumn
           });
         })
       )
     ),
-    h(
+    React.createElement(
       "footer",
       { className: "app-footer" },
-      h("p", null, "ITEC 3020 — Student Study Planner · Tasks are saved in your browser.")
+      React.createElement(
+        "p",
+        null,
+        "ITEC 3020 - Student Study Planner | Rights Reserved 2026"
+      )
     )
   );
 }
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(h(App));
+const rootElement = document.getElementById("root");
+ReactDOM.render(React.createElement(App, null), rootElement);
